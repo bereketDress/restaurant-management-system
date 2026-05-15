@@ -1,0 +1,22 @@
+# MIU-CS472-2026-05-Final-Project
+# Final Project: Your idea
+## Tech Stack
+* Programming Language: TypeScript
+* FrontEnd: React, Tailwindcss, React Router
+* Backend: Restful API, NodeJS, ExpressJS, CORS
+## Submission
+* UI Design
+* Source Code
+## Requirement (Daily Activities)
+1. Coding 
+2. Push code to GitHub
+3. Daily meeting (10 min): What did you complete today? What are you going todo next? Demo.
+## Recommendation
+1. Break down the requirements to multiple features.
+2. Implement the project feature by feature.
+3. For each feature, follow the process below:
+* Implement a Backend API
+* Test with Thunder Client
+* Implement Frontend 
+* Connect Frontend with Backend
+* Test the complete feature
