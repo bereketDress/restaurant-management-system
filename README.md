@@ -20,3 +20,43 @@
 * Implement Frontend 
 * Connect Frontend with Backend
 * Test the complete feature
+
+
+AppName: Restaurant Ordering App
+
+1. entities 
+>User
+name
+email
+password
+
+>FoodItem (Menu Item)
+id
+name
+price
+description
+> Order
+items (FoodItem[])
+userId
+items
+status
+
+2. Main features
+
+1.User Login and Logout
+2.View Food List (Menu)
+3.Place an Order
+4.View All Orders
+5.View Order by User ID
+
+
+
+
+
+
+
+
+
+
+
+
