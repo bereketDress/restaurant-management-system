@@ -29,7 +29,7 @@ name
 email
 password
 
->Food (Menu Item)
+>Food 
 id
 name
 price
