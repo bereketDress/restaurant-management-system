@@ -43,8 +43,8 @@ status
 2. Main features
 
 1. Add/Update/Delete Food
-2. View Food List (Menu)
-3. Place an Order
+2. View Food List 
+3. add/update/delete Order
 4. View All Orders
 5. Sign Up/Login/Logout
 

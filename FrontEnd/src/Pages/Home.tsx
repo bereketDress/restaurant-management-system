@@ -43,7 +43,7 @@ export default function Home() {
   }, []);
   
   return (
-    <div className="p-4">
+    <div className="border-4 m-4 p-4 border-purple-200 rounded-2xl">
       {/* Header */}
       <h1 className="text-2xl font-bold mb-4">Restaurant Dashboard</h1>
 

@@ -3,14 +3,17 @@ import OrderCard from "./OrderCard";
 
 type Props = {
   orders: IOrder[];
+  onDel?: (id: string) => void// ? home page not use ondelete
 };
 
-export default function OrderList({ orders }: Props) {
-  return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-      {orders.map((o) => (
-        <OrderCard key={o.id} order={o} />
-      ))}
-    </div>
-  );
-}
+//pass ord object as order prop with id as a key
+
+export default function OrderList({ orders,onDel }: Props) {
+    return (
+      <div className="flex flex-wrap gap-3">
+        {orders.map((ord) => (
+          <OrderCard key={ord.id} order={ord} onDel={onDel} />
+        ))}
+      </div>
+    );
+  }
