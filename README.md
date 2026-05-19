@@ -21,7 +21,7 @@
 * Connect Frontend with Backend
 * Test the complete feature
 
-AppName: Restaurant Ordering App for restourant staff only
+project name: Restaurant Staff Ordering Management System
 
 1. entities 
 >User

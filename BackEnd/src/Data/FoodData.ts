@@ -11,7 +11,7 @@ const foodData: IFood[] = [
     id: "25",
     name: "fish",
     price: 8,
-    description: "seefood",
+    description: "seafood",
   },
 ];
 
