@@ -1,84 +1,93 @@
-import { useEffect, useState } from "react";
+import { useContext, useEffect, useState, type ChangeEvent } from "react";
 import { useNavigate } from "react-router-dom";
 import { IOrder } from "../Types/IOrder";
-import { getOrders, addOrder, deleteOrder, changeOrder, updateOrder, } from "../Services/OrderServices";
+import { IFood } from "../Types/IFood";
+import { getOrders, addOrder, deleteOrder, changeOrder, updateOrder } from "../Services/OrderServices";
 import OrderList from "../Component/OrderList";
+import MyContext from "../Authentication/CreatContext";
 
 export default function OrdersPage() {
   const navigate = useNavigate();
+  const { token } = useContext(MyContext);
 
   const [orders, setOrders] = useState<IOrder[]>([]);
 
-  const [userId, setUserId] = useState("");
-  const [totalPrice, setTotalPrice] = useState(0);
+  const [newOrder, setNewOrder] = useState({
+    userId: "",
+    totalPrice: 0,
+    status: "pending" as IOrder["status"],
+    foods: [] as IFood[],
+  });
 
-  const [editId, setEditId] = useState("");
-  const [editStatus, setEditStatus] = useState<IOrder["status"]>("pending");
+  const [editOrder, setEditOrder] = useState({
+    id: "",
+    userId: "",
+    totalPrice: 0,
+    status: "pending" as IOrder["status"],
+    foods: [] as IFood[],
+  });
 
-  const [patchId, setPatchId] = useState("");
-  const [patchStatus, setPatchStatus] = useState<IOrder["status"]>("pending");
+  const [patchOrder, setPatchOrder] = useState({
+    id: "",
+    status: "pending" as IOrder["status"],
+  });
+
+  const onChangeNew = (e: ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
+    setNewOrder({ ...newOrder, [e.target.name]: e.target.value });
+  };
+
+  const onChangeEdit = (e: ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
+    setEditOrder({ ...editOrder, [e.target.name]: e.target.value });
+  };
+
+  const onChangePatch = (e: ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
+    setPatchOrder({ ...patchOrder, [e.target.name]: e.target.value });
+  };
 
   const loadOrders = async () => {
-    const res= await getOrders();
-    setOrders(res?? []);
+    if (!token) return;
+    const res = await getOrders(token);
+    setOrders(res ?? []);
   };
+
   useEffect(() => {
-    loadOrders();
-  }, []);
+    if (token) loadOrders();
+  }, [token]);
 
   const handleAdd = async () => {
-    const added = await addOrder({
-      id: "",
-      foods: [],
-      userId,
-      totalPrice,
-      status: "pending",
-    });
-
-    if (added) {
-      setOrders((prev) => [...prev, added]);
-      setUserId("");
-      setTotalPrice(0);
-    }
+    if (!token) return;
+    await addOrder({ id: "", foods: [], userId: newOrder.userId, totalPrice: newOrder.totalPrice, status: "pending" }, token);
+    setOrders(prev => [...prev, { id: "", foods: [], userId: newOrder.userId, totalPrice: newOrder.totalPrice, status: "pending" }]);
+    setNewOrder({ userId: "", totalPrice: 0, status: "pending", foods: [] });
   };
 
   const handleDelete = async (id: string) => {
-    await deleteOrder(id);
-    setOrders((prev) => prev.filter((o) => o.id !== id));
+    if (!token) return;
+    await deleteOrder(id, token);
+    setOrders(prev => prev.filter(o => o.id !== id));
   };
 
   const handleReplace = async () => {
-    const old = orders.find((o) => o.id === editId);
+    if (!token) return;
+    const old = orders.find(o => o.id === editOrder.id);
     if (!old) return;
-
-    const result = await changeOrder(editId, {...old, status: editStatus,});
-
-    if (result) {
-      setOrders((prev) =>
-        prev.map((o) => (o.id === editId ? result : o))
-      );
-    }
+    await changeOrder(editOrder.id, { id: editOrder.id, userId: editOrder.userId, totalPrice: editOrder.totalPrice, status: editOrder.status, foods: old.foods }, token);
+    setOrders(prev => prev.map(o => o.id === editOrder.id ? { ...o, userId: editOrder.userId, totalPrice: editOrder.totalPrice, status: editOrder.status } : o));
+    setEditOrder({ id: "", userId: "", totalPrice: 0, status: "pending", foods: [] });
   };
 
   const handlePatch = async () => {
-    const result = await updateOrder(patchId, { status: patchStatus,});
-
-    if (result) {
-      setOrders((prev) =>
-        prev.map((o) => (o.id === patchId ? result : o))
-      );
-    }
+    if (!token) return;
+    await updateOrder(patchOrder.id, { status: patchOrder.status }, token);
+    setOrders(prev => prev.map(o => o.id === patchOrder.id ? { ...o, status: patchOrder.status } : o));
+    setPatchOrder({ id: "", status: "pending" });
   };
 
   return (
-    <div className="p-4">
+    <div className="p-4 space-y-6">
 
-      {/* HEADER */}
-      <div className="flex justify-between items-center mb-4">
-        <h1 className="text-xl font-semibold">
-          Order Management
-        </h1>
-
+      <div className="flex items-center justify-between">
+        <h1 className="text-2xl font-bold">Order Management</h1>
         <button
           onClick={() => navigate("/")}
           className="border px-3 py-1 rounded"
@@ -87,110 +96,103 @@ export default function OrdersPage() {
         </button>
       </div>
 
-      {/* ADD ORDER */}
-      <div className="border p-3 mb-4 rounded">
-        <h2 className="font-medium mb-2">Add Order</h2>
+    
+      <div className="space-y-2 border p-3 rounded">
+        <h2 className="font-semibold">Add Order</h2>
 
         <input
-          className="border p-1 mr-2"
+          className="border p-2 w-full"
           placeholder="User ID"
-          value={userId}
-          onChange={(e) => setUserId(e.target.value)}
+          name="userId"
+          value={newOrder.userId}
+          onChange={onChangeNew}
         />
 
         <input
-          className="border p-1 mr-2"
+          className="border p-2 w-full"
           placeholder="Total Price"
+          name="totalPrice"
           type="number"
-          value={totalPrice}
-          onChange={(e) =>
-            setTotalPrice(Number(e.target.value))
-          }
+          value={newOrder.totalPrice}
+          onChange={onChangeNew}
         />
 
-        <button
-          onClick={handleAdd}
-          className="border px-2 py-1"
-        >
+        <button 
+        className="bg-black text-white px-4 py-1 rounded" 
+        onClick={handleAdd}>
           Add
         </button>
       </div>
 
-      {/* PUT  */}
-      <div className="border p-3 mb-4 rounded">
-        <h2 className="font-medium mb-2">
-          change order
-        </h2>
+     
+      <div className="space-y-2 border p-3 rounded">
+        <h2 className="font-semibold">Change Order</h2>
 
-        <input
-          className="border p-1 mr-2"
+        <input className="border p-2 w-full"
           placeholder="Order ID"
-          value={editId}
-          onChange={(e) => setEditId(e.target.value)}
-        />
+          name="id"
+          value={editOrder.id}
+          onChange={onChangeEdit} />
+        <input 
+        className="border p-2 w-full"
+        placeholder="User ID"
+        name="userId" 
+           value={editOrder.userId} 
+           onChange={onChangeEdit} />
+        <input 
+        className="border p-2 w-full" 
+        placeholder="Total Price" 
+        name="totalPrice" 
+        type="number" 
+        value={editOrder.totalPrice} 
+        onChange={onChangeEdit} />
 
-        <select
-          className="border p-1 mr-2"
-          value={editStatus}
-          onChange={(e) =>
-            setEditStatus(
-              e.target.value as IOrder["status"]
-            )
-          }
-        >
+        <select className="border p-2 w-full" 
+        name="status" 
+        value={editOrder.status} 
+        onChange={onChangeEdit}>
           <option value="pending">pending</option>
           <option value="completed">completed</option>
           <option value="cancelled">cancelled</option>
         </select>
 
-        <button
-          onClick={handleReplace}
-          className="border px-2 py-1"
-        >
-          change
+        <button 
+        className="bg-blue-600 text-white px-4 py-1 rounded" 
+        onClick={handleReplace}>
+          Change
         </button>
       </div>
 
-      {/* PATCH */}
-      <div className="border p-3 mb-4 rounded">
-        <h2 className="font-medium mb-2">
-          update Order
-        </h2>
+     
+      <div className="space-y-2 border p-3 rounded">
+        <h2 className="font-semibold">Update Status</h2>
 
-        <input
-          className="border p-1 mr-2"
-          placeholder="Order ID"
-          value={patchId}
-          onChange={(e) => setPatchId(e.target.value)}
-        />
+        <input className="border p-2 w-full" 
+        placeholder="Order ID" 
+        name="id" 
+        value={patchOrder.id} 
+        onChange={onChangePatch} />
 
-        <select
-          className="border p-1 mr-2"
-          value={patchStatus}
-          onChange={(e) =>
-            setPatchStatus(e.target.value as IOrder["status"] )
-          }
-        >
+        <select 
+        className="border p-2 w-full" 
+        name="status" 
+        value={patchOrder.status} 
+        onChange={onChangePatch}>
           <option value="pending">pending</option>
           <option value="completed">completed</option>
           <option value="cancelled">cancelled</option>
         </select>
 
-        <button
-          onClick={handlePatch}
-          className="border px-2 py-1"
-        >
-         update
+        <button className="bg-green-600 text-white px-4 py-1 rounded" 
+        onClick={handlePatch}>
+          Update
         </button>
       </div>
 
-      {/* LIST */}
-      <div className="border p-3 rounded">
-        <h2 className="font-medium mb-2">Orders</h2>
-
-        <OrderList orders={orders} onDel={handleDelete}
-        />
+      <div className="space-y-2">
+        <h2 className="text-lg font-semibold">Orders</h2>
+        <OrderList orders={orders} onDel={handleDelete} />
       </div>
+
     </div>
-  );
-}
+  )};

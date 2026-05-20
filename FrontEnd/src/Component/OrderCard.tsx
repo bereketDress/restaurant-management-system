@@ -27,8 +27,7 @@ export default function OrderCard({ order, onDel }: Props) {
       `}> {order.status}
 
       </span>
-
-      {/* Delete button */}
+      
       {onDel && (
         <button
           className="m-2 p-2 bg-red-100 text-red-600 rounded hover:bg-red-200 block"

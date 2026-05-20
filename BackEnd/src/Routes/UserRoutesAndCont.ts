@@ -9,7 +9,7 @@ import IUser from "../models/User";
 const router = Router();
 const JWT_SECRET = "me234";
 
-// SIGNUP
+
 router.post("/signup", (req: Request, res: Response) => {
   const { name, email, password } = req.body;
 
@@ -37,7 +37,7 @@ router.post("/signup", (req: Request, res: Response) => {
   });
 });
 
-// LOGIN
+
 router.post("/login", (req: Request, res: Response) => {
   const { email, password } = req.body;
 

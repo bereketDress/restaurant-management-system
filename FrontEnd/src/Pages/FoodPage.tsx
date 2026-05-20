@@ -1,104 +1,107 @@
-import { useEffect, useState } from "react";
+import { useContext, useEffect, useState, type ChangeEvent } from "react";
 import { useNavigate } from "react-router-dom";
 import { IFood } from "../Types/IFood";
-import {getFoods, addFood, deleteFood, changeFood, updateFood,} from "../Services/FoodServices";
+import {getFoods, addFood, deleteFood, changeFood, updateFood} from "../Services/FoodServices";
 import FoodList from "../Component/FoodList";
+import MyContext from "../Authentication/CreatContext";
+
 
 export default function FoodsPage() {
   const navigate = useNavigate();
+  const { token } = useContext(MyContext);
+
   const [foods, setFoods] = useState<IFood[]>([]);
 
-  // POST: no need of type description & id is auto-generated in backend for post
-  const [newName, setNewName] = useState("");
-  const [newPrice, setNewPrice] = useState(0);
-
-  // PUT
-  const [editId, setEditId] = useState("");
-  const [editName, setEditName] = useState("");
-  const [editPrice, setEditPrice] = useState(0);
-  const [editDescription, setEditDescription] = useState(""); 
-
-  // PATCH
-  const [patchId, setPatchId] = useState("");
-  const [patchPrice, setPatchPrice] = useState(0);
+  const [newFood, setNewFood] = useState<IFood>({
+    id: "",
+    name: "",
+    price: 0,
+    description: "",
+  });
+  const [editFood, setEditFood] = useState<IFood>({
+    id: "",
+    name: "",
+    price: 0,
+    description: "",
+  });
+  const [patchFood, setPatchFood] = useState({ id: "", price: 0 });
 
   const input = "border p-2 rounded w-full mb-2";
+  
+  const onChangeNew = (e: ChangeEvent<HTMLInputElement>) => {
+    setNewFood({ ...newFood, [e.target.name]: e.target.value });
+  };
+  const onChangeEdit = (e: ChangeEvent<HTMLInputElement>) => {
+    setEditFood({ ...editFood, [e.target.name]: e.target.value });
+  };
+  const onChangePatch = (e: ChangeEvent<HTMLInputElement>) => {
+    setPatchFood({ ...patchFood, [e.target.name]: e.target.value });
+  };
 
   useEffect(() => {
-    loadFoods();
-  }, []);
-
-  const loadFoods = async () => {
-    const data = await getFoods();
-    setFoods(data ?? []);
-  };
-
-  // POST
-  const handleAdd = async () => {
-    const added = await addFood({
-      id: "",
-      name: newName,
-      price: newPrice,
-      description: "",//use backend
-    });
-
-    if (added) {
-      setFoods((prev) => [...prev, added]);
-      setNewName("");
-      setNewPrice(0);
+  async function loadFoods() {
+    try {
+      if (!token) return;
+      const data = await getFoods(token);
+      setFoods(data ?? []);
+    } catch (error) {
+      console.log(error);
     }
-  };
+  }
 
-  // DELETE
-  const handleDelete = async (id: string) => {
-    await deleteFood(id);//delete from backend
-    setFoods((prev) => prev.filter((f) => f.id !== id));// delete from frontend
-  };
+  if (token) loadFoods();
+}, [token]);
 
-  // PUT
-  const handleReplace = async () => {
-    const updated = await changeFood(editId, {
-      id: editId,
-      name: editName,
-      price: editPrice,
-      description: editDescription, 
-    });
 
-    if (updated) {
-      setFoods((prev) =>
-        prev.map((f) => (f.id === editId ? updated : f))
-      );
+const handleAdd = async () => {
+  try {
+    if (!token) return;
+    await addFood(newFood, token);
+    setFoods(prev => [...prev, newFood]);
+    setNewFood({ id: "", name: "", price: 0, description: "" });
+  } catch (error) {
+    console.log(error);
+  }
+};
 
-      setEditId("");
-      setEditName("");
-      setEditPrice(0);
-      setEditDescription(""); 
-    }
-  };
+const handleDelete = async (id: string) => {
+  try {
+    if (!token) return;
+    await deleteFood(id, token);
+    setFoods(prev => prev.filter(f => f.id !== id)); 
+  } catch (error) {
+    console.log(error);
+  }
+};
 
-  // PATCH
-  const handlePatch = async () => {
-    const patched = await updateFood(patchId, { price: patchPrice,});
+const handleReplace = async () => {
+  try {
+    if (!token) return;
+    await changeFood(editFood.id, editFood, token);
+    setFoods(prev => prev.map(f => f.id === editFood.id ? editFood : f)); 
+    setEditFood({ id: "", name: "", price: 0, description: "" });
+  } catch (error) {
+    console.log(error);
+  }
+};
 
-    if (patched) {
-      setFoods((prev) =>
-        prev.map((f) => (f.id === patchId ? patched : f))
-      );
 
-      setPatchId("");
-      setPatchPrice(0);
-    }
-  };
+const handlePatch = async () => {
+  try {
+    if (!token) return;
+    await updateFood(patchFood.id, { price: patchFood.price }, token);
+    setFoods(prev => prev.map(f => f.id === patchFood.id ? { ...f, price: patchFood.price } : f)); 
+    setPatchFood({ id: "", price: 0 });
+  } catch (error) {
+    console.log(error);
+  }
+};
 
   return (
     <div className="p-4 max-w-2xl mx-auto">
-
-      {/* HEADER */}
+      
       <div className="flex justify-between items-center mb-4">
-        <h1 className="text-xl font-semibold">
-          Food Management
-        </h1>
-
+        <h1 className="text-xl font-semibold">Food Management</h1>
         <button
           onClick={() => navigate("/")}
           className="border px-3 py-1 rounded"
@@ -107,111 +110,94 @@ export default function FoodsPage() {
         </button>
       </div>
 
-      {/* ADD */}
+    
       <div className="border p-3 rounded mb-4">
         <h2 className="font-medium mb-2">Add Food</h2>
-
         <input
           className={input}
           placeholder="Food name"
-          value={newName}
-          onChange={(e) => setNewName(e.target.value)}
+          name="name"
+          value={newFood.name}
+          onChange={onChangeNew}
         />
-
         <input
           className={input}
           placeholder="Price"
           type="number"
-          value={newPrice}
-          onChange={(e) =>
-            setNewPrice(Number(e.target.value))
-          }
+          name="price"
+          value={newFood.price}
+          onChange={onChangeNew}
         />
-
-        <button
-          onClick={handleAdd}
-          className="border px-3 py-1 rounded"
-        >
+        <button onClick={handleAdd} 
+        className="border px-3 py-1 rounded">
           Add
         </button>
       </div>
 
-      {/* PUT */}
+     
       <div className="border p-3 rounded mb-4">
-        <h2 className="font-medium mb-2">
-          change food
-        </h2>
-
+        <h2 className="font-medium mb-2">Change Food</h2>
         <input
           className={input}
           placeholder="Food ID"
-          value={editId}
-          onChange={(e) => setEditId(e.target.value)}
+          name="id"
+          value={editFood.id}
+          onChange={onChangeEdit}
         />
-
         <input
           className={input}
           placeholder="New name"
-          value={editName}
-          onChange={(e) => setEditName(e.target.value)}
+          name="name"
+          value={editFood.name}
+          onChange={onChangeEdit}
         />
-
         <input
           className={input}
           placeholder="New price"
           type="number"
-          value={editPrice}
-          onChange={(e) =>
-            setEditPrice(Number(e.target.value))
-          }
+          name="price"
+          value={editFood.price}
+          onChange={onChangeEdit}
         />
         <input
           className={input}
           placeholder="New description"
-          value={editDescription}
-          onChange={(e) => setEditDescription(e.target.value)}
+          name="description"
+          value={editFood.description}
+          onChange={onChangeEdit}
         />
-
-        <button
-          onClick={handleReplace}
-          className="border px-3 py-1 rounded"
-        >
-          change
+        <button onClick={handleReplace} 
+        className="border px-3 py-1 rounded">
+          Change
         </button>
       </div>
 
-      {/* PATCH */}
+    
       <div className="border p-3 rounded mb-4">
-        <h2 className="font-medium mb-2">
-          Update Price
-        </h2>
-
+        <h2 className="font-medium mb-2">Update Price</h2>
         <input
           className={input}
           placeholder="Food ID"
-          value={patchId}
-          onChange={(e) => setPatchId(e.target.value)}
+          name="id"
+          value={patchFood.id}
+          onChange={onChangePatch}
         />
-
         <input
           className={input}
           placeholder="New price"
+          name="price"
+          value={patchFood.price}
+          onChange={onChangePatch}
           type="number"
-          value={patchPrice}
-          onChange={(e) =>
-            setPatchPrice(Number(e.target.value))
-          }
         />
-
-        <button
-          onClick={handlePatch}
-          className="border px-3 py-1 rounded"
-        >
-          modify
+        <button 
+        onClick={handlePatch} 
+        className="border px-3 py-1 rounded">
+          Modify
         </button>
       </div>
 
-      {/* LIST */}
+    
       <div className="border p-3 rounded">
         <h2 className="font-medium mb-2">Foods</h2>
         <FoodList foods={foods} onDel={handleDelete} />

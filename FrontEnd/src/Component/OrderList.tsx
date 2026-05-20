@@ -3,10 +3,9 @@ import OrderCard from "./OrderCard";
 
 type Props = {
   orders: IOrder[];
-  onDel?: (id: string) => void// ? home page not use ondelete
+  onDel?: (id: string) => void;
 };
 
-//pass ord object as order prop with id as a key
 
 export default function OrderList({ orders,onDel }: Props) {
     return (

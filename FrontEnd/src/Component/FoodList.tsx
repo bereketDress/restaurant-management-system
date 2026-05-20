@@ -4,14 +4,14 @@ import FoodCard from "./FoodCard";
 
 type Props = {
   foods: IFood[];
-  onDel?: (id: string) => void;  // ← has ?
+  onDel?: (id: string) => void; 
 };
 
-export default function FoodList({ foods, onDel }: Props) {  // onDel received
+export default function FoodList({ foods, onDel }: Props) { 
   return (
     <div className="flex flex-wrap gap-3">
       {foods.map((fd) => (
-        <FoodCard key={fd.id} food={fd} onDel={onDel} />  //  onDel passed
+        <FoodCard key={fd.id} food={fd} onDel={onDel} />  
       ))}
     </div>
   );

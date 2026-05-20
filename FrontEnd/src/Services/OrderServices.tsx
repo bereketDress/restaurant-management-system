@@ -1,19 +1,15 @@
 import { IOrder } from "../Types/IOrder";
-import LS_USER_KEY from "./Constant";
 
 const BASE_URL = "http://localhost:8080/orders";
 
-// GET TOKEN
-const getToken = () => localStorage.getItem(LS_USER_KEY);
 
-// ADD ORDER
-export const addOrder = async (order: IOrder): Promise<IOrder | null> => {
+export const addOrder = async (order: IOrder, token: string) => {
   try {
     const raw = await fetch(BASE_URL, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        Authorization: `Bearer ${getToken()}`,
+        Authorization: `Bearer ${token}`,
       },
       body: JSON.stringify(order),
     });
@@ -22,24 +18,21 @@ export const addOrder = async (order: IOrder): Promise<IOrder | null> => {
 
     if (res.success) {
       alert("Order added successfully");
-      return res.data;
+    } else {
+      alert("Order not added");
     }
-
-    alert("Order not added");
-    return null;
   } catch (error) {
     console.log("Add order error:", error);
     alert("Something went wrong");
-    return null;
   }
 };
 
-// GET ORDERS
-export const getOrders = async (): Promise<IOrder[] | null> => {
+
+export const getOrders = async (token: string) => {
   try {
     const raw = await fetch(BASE_URL, {
       headers: {
-        Authorization: `Bearer ${getToken()}`,
+        Authorization: `Bearer ${token}`,
       },
     });
 
@@ -47,25 +40,22 @@ export const getOrders = async (): Promise<IOrder[] | null> => {
 
     if (res.success) {
       return res.data;
+    } else {
+      alert("Get orders failed");
     }
-
-    alert("Get orders failed");
-    return null;
   } catch (error) {
     console.log("Get orders error:", error);
     alert("Failed to fetch orders");
-    return null;
   }
 };
 
-// DELETE ORDER
 
-export const deleteOrder = async (id: string): Promise<string | null> => {
+export const deleteOrder = async (id: string, token: string) => {
   try {
     const raw = await fetch(`${BASE_URL}/${id}`, {
       method: "DELETE",
       headers: {
-        Authorization: `Bearer ${getToken()}`,
+        Authorization: `Bearer ${token}`,
       },
     });
 
@@ -73,29 +63,23 @@ export const deleteOrder = async (id: string): Promise<string | null> => {
 
     if (res.success) {
       alert("Order deleted successfully");
-      return res.data;
+    } else {
+      alert("Order not deleted");
     }
-
-    alert("Order not deleted");
-    return null;
   } catch (error) {
     console.log("Delete order error:", error);
     alert("Something went wrong");
-    return null;
   }
 };
 
-// PUT ORDER
-export const changeOrder = async (
-  id: string,
-  order: IOrder,
-): Promise<IOrder | null> => {
+
+export const changeOrder = async (id: string, order: IOrder, token: string) => {
   try {
     const raw = await fetch(`${BASE_URL}/${id}`, {
       method: "PUT",
       headers: {
         "Content-Type": "application/json",
-        Authorization: `Bearer ${getToken()}`,
+        Authorization: `Bearer ${token}`,
       },
       body: JSON.stringify(order),
     });
@@ -104,29 +88,27 @@ export const changeOrder = async (
 
     if (res.success) {
       alert("Order replaced successfully");
-      return res.data;
+    } else {
+      alert("Order not replaced");
     }
-
-    alert("Order not replaced");
-    return null;
   } catch (error) {
     console.log("Replace order error:", error);
     alert("Something went wrong");
-    return null;
   }
 };
 
-// PATCH ORDER
+
 export const updateOrder = async (
   id: string,
   updates: Partial<IOrder>,
-): Promise<IOrder | null> => {
+  token: string
+) => {
   try {
     const raw = await fetch(`${BASE_URL}/${id}`, {
       method: "PATCH",
       headers: {
         "Content-Type": "application/json",
-        Authorization: `Bearer ${getToken()}`,
+        Authorization: `Bearer ${token}`,
       },
       body: JSON.stringify(updates),
     });
@@ -135,14 +117,11 @@ export const updateOrder = async (
 
     if (res.success) {
       alert("Order updated successfully");
-      return res.data;
+    } else {
+      alert("Order not updated");
     }
-
-    alert("Order not updated");
-    return null;
   } catch (error) {
     console.log("Update order error:", error);
     alert("Something went wrong");
-    return null;
   }
 };

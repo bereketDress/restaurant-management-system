@@ -1,147 +1,106 @@
 import { IFood } from "../Types/IFood";
-import LS_USER_KEY from "./Constant";
 
-const BASE_URL = "http://localhost:8080/foods";
+const URL = "http://localhost:8080/foods";
 
-// GET TOKEN
-const getToken = () => localStorage.getItem(LS_USER_KEY);
 
-// ADD FOOD
-export const addFood = async (food: IFood): Promise<IFood | null> => {
+export const addFood = async (food: IFood, token: string) => {
   try {
-    const raw = await fetch(BASE_URL, {
+    const res = await fetch(URL, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        Authorization: `Bearer ${getToken()}`,
+        Authorization: `Bearer ${token}`,
       },
       body: JSON.stringify(food),
     });
 
-    const res = await raw.json();
+    const data = await res.json();
 
-    if (res.success) {
-      alert("Food added successfully");
-      return res.data;
-    }
-
-    alert("Food not added");
-    return null;
+    alert(data.success ? "Food added successfully" : "Failed to add food");
   } catch (error) {
-    console.log("Add food error:", error);
-    alert("Something went wrong");
-    return null;
+    console.log(error);
+    alert("Failed to add food");
   }
 };
 
-// GET FOODS
-export const getFoods = async (): Promise<IFood[] | null> => {
+
+export const getFoods = async (token: string) => {
   try {
-    const raw = await fetch(BASE_URL, {
+    const res = await fetch(URL, {
       headers: {
-        Authorization: `Bearer ${getToken()}`,
+        Authorization: `Bearer ${token}`,
       },
     });
 
-    const res = await raw.json();
+    const data = await res.json();
 
-    if (res.success) {
-      return res.data;
+    if (data.success) {
+      return data.data;
+    } else {
+      alert("Get food failed");
     }
-
-    alert("Get food failed");
-    return null;
   } catch (error) {
     console.log(error);
     alert("Failed to fetch foods");
-    return null;
   }
 };
 
-// DELETE FOOD
-export const deleteFood = async (id: string): Promise<string | null> => {
+export const deleteFood = async (id: string, token: string) => {
   try {
-    const raw = await fetch(`${BASE_URL}/${id}`, {
+    const res = await fetch(`${URL}/${id}`, {
       method: "DELETE",
       headers: {
-        Authorization: `Bearer ${getToken()}`,
+        Authorization: `Bearer ${token}`,
       },
     });
 
-    const res = await raw.json();
+    const data = await res.json();
 
-    if (res.success) {
-      alert("Food deleted successfully");
-      return res.data;
-    }
-
-    alert("Food not deleted");
-    return null;
+    alert(data.success ? "Deleted successfully" : "Delete failed");
   } catch (error) {
-    console.log("Delete error:", error);
+    console.log(error);
     alert("Something went wrong");
-    return null;
   }
 };
 
-// PUT FOOD
-export const changeFood = async (
-  id: string,
-  food: IFood,
-): Promise<IFood | null> => {
+export const changeFood = async (id: string, food: IFood, token: string) => {
   try {
-    const raw = await fetch(`${BASE_URL}/${id}`, {
+    const res = await fetch(`${URL}/${id}`, {
       method: "PUT",
       headers: {
         "Content-Type": "application/json",
-        Authorization: `Bearer ${getToken()}`,
+        Authorization: `Bearer ${token}`,
       },
       body: JSON.stringify(food),
     });
 
-    const res = await raw.json();
+    const data = await res.json();
 
-    if (res.success) {
-      alert("Food replaced successfully");
-      return res.data;
-    }
-
-    alert("Food not replaced");
-    return null;
+    alert(data.success ? "Food replaced successfully" : "Replace failed");
   } catch (error) {
-    console.log("Replace error:", error);
+    console.log(error);
     alert("Something went wrong");
-    return null;
   }
 };
 
-// PATCH FOOD
-export const updateFood = async (
-  id: string,
-  updates: Partial<IFood>,
-): Promise<IFood | null> => {
+
+export const updateFood = async (id: string, updates: Partial<IFood>, token: string) => {
+  
   try {
-    const raw = await fetch(`${BASE_URL}/${id}`, {
+    const res = await fetch(`${URL}/${id}`, {
       method: "PATCH",
       headers: {
         "Content-Type": "application/json",
-        Authorization: `Bearer ${getToken()}`,
+        Authorization: `Bearer ${token}`,
       },
       body: JSON.stringify(updates),
     });
 
-    const res = await raw.json();
+    const data = await res.json();
 
-    if (res.success) {
-      alert("Food updated successfully");
-      return res.data;
-    }
-
-    alert("Food not updated");
-    return null;
+    alert(data.success ? "Updated successfully" : "Update failed");
   } catch (error) {
-    console.log("Update error:", error);
+    console.log(error);
     alert("Something went wrong");
-    return null;
   }
 };
