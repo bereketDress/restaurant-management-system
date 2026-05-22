@@ -1,19 +1,14 @@
 import { useContext, useState, type ChangeEvent } from "react";
 import { useNavigate } from "react-router-dom";
 import MyContext from "../Authentication/CreatContext";
-import { loginService, signupService } from "../Services/AuthService";
+import { loginService, signupService } from "../Services/LoginService";
 import LS_USER_KEY from "../Services/Constant";
 
 export default function Login() {
   const [isLogin, setIsLogin] = useState(true);
   const [form, setForm] = useState({ name: "", email: "", password: "" });
-
   const navigate = useNavigate();
-  const authContext = useContext(MyContext);
-
-  if (!authContext) return null;
-
-  const { setAuthenticated, setToken } = authContext;
+  const { setAuthenticated, setToken } = useContext(MyContext);
 
   const onChangeHandler = (e: ChangeEvent<HTMLInputElement>) => {
     setForm({ ...form, [e.target.name]: e.target.value });
@@ -21,17 +16,16 @@ export default function Login() {
 
   const handleSubmit = async () => {
     try {
-      const res = isLogin
-        ? await loginService(form.email, form.password)
+      const res = isLogin ?
+        await loginService(form.email, form.password) 
         : await signupService(form.name, form.email, form.password);
-
       if (!res.success) {
         alert(res.data.message);
         return;
       }
 
       if (isLogin) {
-        const token = res.data;
+        const token = res.data;// grab jwt token
         setAuthenticated(true);
         setToken(token);
         localStorage.setItem(LS_USER_KEY, token);
@@ -58,6 +52,7 @@ export default function Login() {
           name="name"
           value={form.name}
           onChange={onChangeHandler}
+          autoComplete="name"
         />
       )}
 
@@ -67,6 +62,7 @@ export default function Login() {
         name="email"
         value={form.email}
         onChange={onChangeHandler}
+        autoComplete="email"
       />
 
       <input
@@ -76,16 +72,13 @@ export default function Login() {
         name="password"
         value={form.password}
         onChange={onChangeHandler}
+        autoComplete={isLogin ? "current-password" : "new-password"}
       />
-
-      <button onClick={handleSubmit} className="border-2 rounded">
-        {isLogin ? "Login" : "Signup"}
+      <button className="border-2 rounded" 
+      onClick={handleSubmit} >{isLogin ? "Login" : "Signup"}
       </button>
-
       <p
-        onClick={() => setIsLogin(!isLogin)}
-        style={{ cursor: "pointer", color: "blue" }}
-      >
+        onClick={() => setIsLogin(!isLogin)}>
         {isLogin ? "Create account" : "Already have account?"}
       </p>
     </div>
