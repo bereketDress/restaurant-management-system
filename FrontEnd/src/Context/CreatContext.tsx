@@ -1,16 +1,14 @@
 import { createContext } from "react";
 
 interface IContext {
-  authenticated: boolean;
+  authenticated: boolean;// login flag
   token: string | null;
 
   setAuthenticated: (auth: boolean) => void;
   setToken: (token: string | null) => void;
 }
 
-const MyContext = createContext<IContext>({
-  authenticated: false,
-  token: null,
+const MyContext = createContext<IContext>({authenticated: false,token: null,
 
   setAuthenticated: () => {
     throw new Error("setAuthenticated must be inside provider");

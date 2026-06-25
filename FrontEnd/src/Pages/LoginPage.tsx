@@ -1,6 +1,6 @@
 import { useContext, useState, type ChangeEvent } from "react";
 import { useNavigate } from "react-router-dom";
-import MyContext from "../Authentication/CreatContext";
+import MyContext from "../Context/CreatContext";
 import { loginService, signupService } from "../Services/LoginService";
 import LS_USER_KEY from "../Services/Constant";
 

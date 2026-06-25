@@ -1,11 +1,10 @@
+import { createRoot } from "react-dom/client";
+import { BrowserRouter } from "react-router-dom";
+import App from "./Context/App";
+import "./index.css";
 
-import { createRoot } from 'react-dom/client'
-import './index.css'
-import App from './Authentication/ShareContext.tsx'
-import { BrowserRouter } from 'react-router'
-
-createRoot(document.getElementById('root')!).render(
+createRoot(document.getElementById("root")!).render(
   <BrowserRouter>
     <App />
-  </BrowserRouter>,
-)
+  </BrowserRouter>
+);

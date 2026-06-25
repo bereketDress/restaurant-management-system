@@ -1,16 +1,12 @@
-import { Router, Request, Response } from "express";
+import { Request, Response } from "express";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
-
 import users from "../Data/UserData";
-import verifyToken from "../Middleware/authMiddleware";
 import IUser from "../models/User";
 
-const router = Router();
 const JWT_SECRET = "me234";
 
-
-router.post("/signup", (req: Request, res: Response) => {
+export const signup = (req: Request, res: Response) => {
   const { name, email, password } = req.body;
 
   const exists = users.find((u) => u.email === email);
@@ -35,10 +31,9 @@ router.post("/signup", (req: Request, res: Response) => {
     success: true,
     data: newUser,
   });
-});
+};
 
-
-router.post("/login", (req: Request, res: Response) => {
+export const login = (req: Request, res: Response) => {
   const { email, password } = req.body;
 
   const found = users.find((u) => u.email === email);
@@ -53,21 +48,18 @@ router.post("/login", (req: Request, res: Response) => {
   const token = jwt.sign(
     { email: found.email },
     JWT_SECRET,
-    { expiresIn: "1h" }
+    { expiresIn: "24h" }
   );
 
   return res.status(200).json({
     success: true,
     data: token,
   });
-});
+};
 
-
-router.get("/", verifyToken, (req: Request, res: Response) => {
+export const getUsers = (req: Request, res: Response) => {
   return res.status(200).json({
     success: true,
     data: users,
   });
-});
-
-export default router;
+};

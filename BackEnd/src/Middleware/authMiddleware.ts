@@ -3,7 +3,7 @@ import jwt from "jsonwebtoken";
 
 const JWT_SECRET = "me234";
 
-const verifyToken = (req: Request, res: Response, next: NextFunction) => {
+function verifyToken(req: Request, res: Response, next: NextFunction) {
   const authorization = req.headers.authorization;
 
   if (!authorization) {
@@ -33,6 +33,6 @@ const verifyToken = (req: Request, res: Response, next: NextFunction) => {
       data: { message: "Invalid token" },
     });
   }
-};
+}
 
 export default verifyToken;

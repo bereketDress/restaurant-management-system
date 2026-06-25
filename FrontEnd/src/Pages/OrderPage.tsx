@@ -4,7 +4,7 @@ import { IOrder } from "../Types/IOrder";
 import { IFood } from "../Types/IFood";
 import { getOrders, addOrder, deleteOrder, changeOrder, updateOrder } from "../Services/OrderServices";
 import OrderList from "../Component/OrderList";
-import MyContext from "../Authentication/CreatContext";
+import MyContext from "../Context/CreatContext";
 
 export default function OrdersPage() {
   const navigate = useNavigate();
@@ -33,11 +33,13 @@ export default function OrdersPage() {
   });
 
   const onChangeNew = (e: ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
-    setNewOrder({ ...newOrder, [e.target.name]: e.target.value });
+    const value = e.target.name === "totalPrice" ? Number(e.target.value) : e.target.value;
+    setNewOrder({ ...newOrder, [e.target.name]: value });
   };
 
   const onChangeEdit = (e: ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
-    setEditOrder({ ...editOrder, [e.target.name]: e.target.value });
+    const value = e.target.name === "totalPrice" ? Number(e.target.value) : e.target.value;
+    setEditOrder({ ...editOrder, [e.target.name]: value });
   };
 
   const onChangePatch = (e: ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {

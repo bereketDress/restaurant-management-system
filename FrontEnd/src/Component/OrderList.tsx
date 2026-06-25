@@ -3,7 +3,7 @@ import OrderCard from "./OrderCard";
 
 type Props = {
   orders: IOrder[];
-  onDel?: (id: string) => void;
+  onDel?: ((id: string) => void) | undefined;
 };
 
 export default function OrderList({ orders, onDel }: Props) {

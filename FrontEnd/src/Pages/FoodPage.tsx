@@ -9,7 +9,7 @@ import {
   updateFood,
 } from "../Services/FoodServices";
 import FoodList from "../Component/FoodList";
-import MyContext from "../Authentication/CreatContext";
+import MyContext from "../Context/CreatContext";
 
 export default function FoodsPage() {
   const navigate = useNavigate();
@@ -24,12 +24,18 @@ export default function FoodsPage() {
 
   const input = "border p-2 rounded w-full mb-2";
 
-  const onChangeNew = (e: ChangeEvent<HTMLInputElement>) =>
-    setNewFood({ ...newFood, [e.target.name]: e.target.value });
-  const onChangeEdit = (e: ChangeEvent<HTMLInputElement>) =>
-    setEditFood({ ...editFood, [e.target.name]: e.target.value });
-  const onChangePatch = (e: ChangeEvent<HTMLInputElement>) =>
-    setPatchFood({ ...patchFood, [e.target.name]: e.target.value });
+  const onChangeNew = (e: ChangeEvent<HTMLInputElement>) => {
+    const value = e.target.name === "price" ? Number(e.target.value) : e.target.value;
+    setNewFood({ ...newFood, [e.target.name]: value });
+  };
+  const onChangeEdit = (e: ChangeEvent<HTMLInputElement>) => {
+    const value = e.target.name === "price" ? Number(e.target.value) : e.target.value;
+    setEditFood({ ...editFood, [e.target.name]: value });
+  };
+  const onChangePatch = (e: ChangeEvent<HTMLInputElement>) => {
+    const value = e.target.name === "price" ? Number(e.target.value) : e.target.value;
+    setPatchFood({ ...patchFood, [e.target.name]: value });
+  };
 
   const loadFoods = async () => {
     if (!token) return;

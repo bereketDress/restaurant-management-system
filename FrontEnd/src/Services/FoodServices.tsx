@@ -18,6 +18,7 @@ export const getFoods = async (token: string): Promise<IFood[]> => {
   const raw = await fetch(BASE_URL, {
     headers: { Authorization: `Bearer ${token}` },
   });
+
   const res = await raw.json();
   if (!res.success) throw new Error("Failed to fetch foods");
   return res.data;
@@ -33,6 +34,7 @@ export const deleteFood = async (id: string, token: string): Promise<boolean> =>
   if (!res.success) throw new Error("Failed to delete food");
   return true;
 };
+
 
 export const changeFood = async (id: string, food: IFood, token: string): Promise<boolean> => {
   const raw = await fetch(`${BASE_URL}/${id}`, {

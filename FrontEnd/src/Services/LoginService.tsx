@@ -33,9 +33,6 @@ export const loginService = async ( email: string, password: string) => {
     const res = await raw.json();
 
    
-    if (res.success && res.token) {
-      localStorage.setItem("token", res.token);
-    }
     return res;
   } catch (error) {
     console.log(error);

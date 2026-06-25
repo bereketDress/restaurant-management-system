@@ -5,7 +5,7 @@ import { IOrder } from "../Types/IOrder";
 import { getFoods } from "../Services/FoodServices";
 import { getOrders } from "../Services/OrderServices";
 import LS_USER_KEY from "../Services/Constant";
-import MyContext from "../Authentication/CreatContext";
+import MyContext from "../Context/CreatContext";
 
 export default function Home() {
   const navigate = useNavigate();
